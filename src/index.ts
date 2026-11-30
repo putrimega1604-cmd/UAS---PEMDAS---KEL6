@@ -1,15 +1,109 @@
-// Import modul readline dari Node.js untuk menangani input/output di terminal CLI
-import * as readline from 'readline';
+import * as readline from "readline-sync";
 
-// Membuat antarmuka readline untuk membaca input dari keyboard (stdin) dan mencetak output (stdout)
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout
-});
+// Fungsi untuk kendaraan masuk
+function kendaraanMasuk(): void {
+    console.log("\n=== MENU KENDARAAN MASUK ===");
+    console.log("Fitur kendaraan masuk dijalankan.");
+    
+    // Codingan fitur kendaraan masuk diletakkan di sini
+}
+
+// Fungsi untuk kendaraan keluar
+function kendaraanKeluar(): void {
+    console.log("\n=== MENU KENDARAAN KELUAR ===");
+    console.log("Fitur kendaraan keluar dijalankan.");
+    
+    // Codingan fitur kendaraan keluar diletakkan di sini
+}
+
+// Fungsi untuk melihat kendaraan terparkir
+function lihatKendaraanTerparkir(): void {
+    console.log("\n=== DATA KENDARAAN TERPARKIR ===");
+    console.log("Menampilkan data kendaraan yang masih parkir.");
+
+    // Codingan fitur Read diletakkan di sini
+}
+
+// Fungsi untuk update data karcis
+function updateDataKarcis(): void {
+    console.log("\n=== UPDATE DATA KARCIS ===");
+    console.log("Fitur update data karcis dijalankan.");
+
+    // Codingan fitur Update diletakkan di sini
+}
+
+// Fungsi untuk menghapus data kendaraan keluar
+function hapusDataKendaraanKeluar(): void {
+    console.log("\n=== HAPUS DATA KENDARAAN KELUAR ===");
+    console.log("Fitur hapus data kendaraan keluar dijalankan.");
+
+    // Codingan fitur Delete diletakkan di sini
+}
+
+// Variabel pilihan menu
+let pilihan: number;
+
+// Perulangan menu utama
+do {
+    console.log("\n==================================");
+    console.log("     SISTEM KARCIS PARKIR DIGITAL");
+    console.log("==================================");
+    console.log("1. Kendaraan Masuk");
+    console.log("2. Kendaraan Keluar");
+    console.log("3. Lihat Kendaraan Terparkir");
+    console.log("4. Update Data Karcis");
+    console.log("5. Hapus Data Kendaraan Keluar");
+    console.log("6. Keluar");
+    console.log("==================================");
+
+    // Input pilihan pengguna
+    pilihan = readline.questionInt("Masukkan pilihan menu (1-6): ");
+
+    // Validasi pilihan menu
+    if (pilihan >= 1 && pilihan <= 6) {
+
+        // Menjalankan menu berdasarkan pilihan
+        switch (pilihan) {
+            case 1:
+                kendaraanMasuk();
+                break;
+
+            case 2:
+                kendaraanKeluar();
+                break;
+
+            case 3:
+                lihatKendaraanTerparkir();
+                break;
+
+            case 4:
+                updateDataKarcis();
+                break;
+
+            case 5:
+                hapusDataKendaraanKeluar();
+                break;
+
+            case 6:
+                console.log("\nTerima kasih telah menggunakan");
+                console.log("Sistem Karcis Parkir Digital.");
+                break;
+        }
+
+    } else {
+        // Pesan jika pilihan tidak valid
+        console.log("\nPilihan tidak valid!");
+        console.log("Silakan masukkan angka 1 sampai 6.");
+    }
+
+} while (pilihan !== 6);
+
+// Program selesai
+console.log("\nProgram selesai.");
 
 // Fungsi pembantu (helper) untuk membaca input berupa teks secara asynchronous menggunakan Promise
-const askQuestion = (query: string): Promise<string> => {
-  return new Promise((resolve) => rl.question(query, resolve));
+ const askQuestion = (query: string): Promise<string> => {
+//  return new Promise((resolve) => readline.question(query, resolve));
 };
 
 // Fungsi utama yang menjalankan alur program utama karcis parkir CLI
@@ -78,7 +172,7 @@ async function main() {
   // Operator Logika: '||' (OR)
   if (durasiParkir <= 0 || platNomor.trim() === "") {
     console.log(" [ERROR] Input tidak valid! Durasi harus > 0 jam dan Plat Nomor tidak boleh kosong.");
-    rl.close();
+  //  readline.close();
     return;
   } else {
     // ========================================================
@@ -223,15 +317,11 @@ async function main() {
     console.log("==================================================");
     console.log("    Terima Kasih Telah Menggunakan Layanan Kami   ");
     console.log("==================================================\n");
-    console.log("PEMBUATAN PR ZAKY");
-    console.log("PEMBUATAN PR MEGA");
-    console.log("PEMBUATAN PR FAJAR");
   }
 
   // Menutup interface readline setelah program selesai
-  rl.close();
+  // readline.close();
 }
 
 // Memanggil fungsi utama untuk mengeksekusi program
 main();
-//ppp
