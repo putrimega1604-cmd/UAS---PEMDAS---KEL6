@@ -261,12 +261,108 @@ function lihatKendaraanTerparkir(): void {
     // Codingan fitur Read diletakkan di sini
 }
 
-// Fungsi untuk update data karcis
+// ==========================================
+// FITUR UPDATE: UBAH DATA KARCIS
+// ==========================================
 function updateDataKarcis(): void {
     console.log("\n=== UPDATE DATA KARCIS ===");
     console.log("Fitur update data karcis dijalankan.");
 
     // Codingan fitur Update diletakkan di sini
+
+    // 1. Input ID karcis
+    const idKarcis: string = readline.question("Masukkan ID karcis: ").trim().toUpperCase();
+
+    // 2. Cari ID karcis di array (hanya yang masih terparkir)
+    let kendaraan: Kendaraan | undefined = undefined;
+
+    for (const k of dataKendaraan) {
+        if (k.id === idKarcis && k.status === "Terparkir") {
+            kendaraan = k;
+            break;
+        }
+    }
+
+    // 3. Data karcis ditemukan?
+    if (kendaraan === undefined) {
+        console.log("Pesan : karcis tidak ditemukan");
+        return;
+    }
+
+    // 4. Tampilkan data karcis saat ini
+    console.log("\n========== DATA KARCIS SAAT INI ==========");
+    console.log(`ID Karcis       : ${kendaraan.id}`);
+    console.log(`Plat Nomor      : ${kendaraan.plat}`);
+    console.log(`Jam Masuk       : ${kendaraan.jamMasuk}`);
+    console.log(`Jenis Kendaraan : ${kendaraan.jenisKendaraan}`);
+    console.log("==========================================");
+    console.log("Kosongkan input (tekan Enter) jika data tidak ingin diubah.");
+
+    // 5. Input dan validasi plat nomor baru
+    const platBaru: string = readline.question("Masukkan plat nomor baru: ").trim().toUpperCase();
+
+    if (platBaru !== "" && platBaru !== kendaraan.plat && masihTerparkir(platBaru)) {
+        console.log("Pesan : kendaraan masih terparkir");
+        return;
+    }
+
+    // 6. Input dan validasi jam masuk baru
+    const jamMasukBaru: string = readline.question("Masukkan jam masuk baru (HH:MM): ").trim();
+
+    if (jamMasukBaru !== "" && !jamValid(jamMasukBaru)) {
+        console.log("Pesan : format jam tidak valid");
+        return;
+    }
+
+    // 7. Tampilkan dan validasi pilihan jenis kendaraan baru
+    console.log("\nPilihan jenis kendaraan:");
+    console.log("1. Motor");
+    console.log("2. Mobil");
+    console.log("3. Truk/Bus");
+    const pilihanJenis: string = readline.question("Pilih jenis kendaraan baru (1-3): ").trim();
+
+    // 8. Tentukan jenis kendaraan sesuai pilihan
+    let jenisKendaraanBaru: string = kendaraan.jenisKendaraan;
+
+    switch (pilihanJenis) {
+        case "":
+            break;
+        case "1":
+            jenisKendaraanBaru = "Motor";
+            break;
+        case "2":
+            jenisKendaraanBaru = "Mobil";
+            break;
+        case "3":
+            jenisKendaraanBaru = "Truk/Bus";
+            break;
+        default:
+            console.log("Pesan : pilihan jenis kendaraan tidak valid");
+            return;
+    }
+
+    // 9. Simpan perubahan ke objek di array (ID dan status tidak diubah)
+    if (platBaru !== "") {
+        kendaraan.plat = platBaru;
+    }
+
+    if (jamMasukBaru !== "") {
+        kendaraan.jamMasuk = jamMasukBaru;
+    }
+
+    kendaraan.jenisKendaraan = jenisKendaraanBaru;
+
+    // 10. Cetak data karcis setelah diperbarui
+    console.log("\n====== DATA KARCIS SETELAH UPDATE ======");
+    console.log(`Petugas         : ${namaPetugas}`);
+    console.log(`ID Karcis       : ${kendaraan.id}`);
+    console.log(`Plat Nomor      : ${kendaraan.plat}`);
+    console.log(`Jam Masuk       : ${kendaraan.jamMasuk}`);
+    console.log(`Jenis Kendaraan : ${kendaraan.jenisKendaraan}`);
+    console.log("=========================================");
+    console.log("Pesan : data karcis berhasil diperbarui");
+
+    // 11. Kembali ke menu utama (otomatis setelah fungsi selesai)
 }
 
 // Fungsi untuk menghapus data kendaraan keluar

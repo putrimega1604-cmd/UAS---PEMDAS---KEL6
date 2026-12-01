@@ -1,6 +1,6 @@
 "use strict";
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
+    if (k2 === undefined) k2 = k;z
     var desc = Object.getOwnPropertyDescriptor(m, k);
     if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
       desc = { enumerable: true, get: function() { return m[k]; } };
@@ -288,6 +288,41 @@ do {
                 console.log("Sistem Karcis Parkir Digital.");
                 break;
         }
+        // --- RANTAI IF 4 (Bonus Cash Voucher untuk Parkir Biaya Tinggi) ---
+        // Operator Perbandingan: '>='
+        if (totalBiayaDasar >= 100000) {
+            bonusVoucher = 5000; // Potongan bonus Rp 5.000 jika biaya dasar melebihi 100rb
+        }
+        else {
+            bonusVoucher = 0;
+        }
+        // Total Biaya Akhir Menggunakan Compound Operator dan Aritmatika
+        // Biaya Parkir Akhir = (Denda yang sudah ada) + Biaya Dasar + Layanan - Diskon - Bonus
+        totalBiayaParkir += (totalBiayaDasar + biayaLayananTambahan) - (jumlahDiskon + bonusVoucher);
+        // ==========================================
+        // 4. MENCETAK OUTUPUT / STRUK PARKIR DIGITAL
+        // ==========================================
+        console.log("==================================================");
+        console.log("             STRUK KARCIS PARKIR DIGITAL          ");
+        console.log("==================================================");
+        console.log(` Petugas Pos       : ${namaPetugas}`);
+        console.log(` Nomor Plat        : ${platNomor.toUpperCase()}`);
+        console.log(` Jenis Kendaraan   : ${namaJenisKendaraan}`);
+        console.log(` Durasi Parkir     : ${durasiParkir} Jam`);
+        console.log(` Status Member     : ${isMember ? "Ya (Diskon 10%)" : "Tidak"}`);
+        console.log(` Status Tiket      : ${isTiketHilang ? "HILANG (Dena Berlaku)" : "Ada"}`);
+        console.log("--------------------------------------------------");
+        console.log(` Biaya Dasar Parkir: Rp ${totalBiayaDasar.toLocaleString('id-ID')}`);
+        console.log(` Biaya Denda Tiket : Rp ${isTiketHilang ? dendaTiketHilang.toLocaleString('id-ID') : 0}`);
+        console.log(` Layanan Tambahan  : Rp ${biayaLayananTambahan.toLocaleString('id-ID')}`);
+        console.log(` Potongan Diskon   : Rp -${jumlahDiskon.toLocaleString('id-ID')}`);
+        console.log(` Bonus Potongan    : Rp -${bonusVoucher.toLocaleString('id-ID')}`);
+        console.log("--------------------------------------------------");
+        console.log(` TOTAL PEMBAYARAN  : Rp ${totalBiayaParkir.toLocaleString('id-ID')}`);
+        console.log("==================================================");
+        console.log("    Terima Kasih Telah Menggunakan Layanan Kami   ");
+        console.log("==================================================\n");
+        console.log("PEMBUATAN PR MEGA");
     }
     else {
         // Pesan jika pilihan tidak valid
