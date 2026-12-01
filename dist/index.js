@@ -33,175 +33,260 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-// Import modul readline dari Node.js untuk menangani input/output di terminal CLI
-const readline = __importStar(require("readline"));
-// Membuat antarmuka readline untuk membaca input dari keyboard (stdin) dan mencetak output (stdout)
-const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout
-});
-// Fungsi pembantu (helper) untuk membaca input berupa teks secara asynchronous menggunakan Promise
-const askQuestion = (query) => {
-    return new Promise((resolve) => rl.question(query, resolve));
-};
-// Fungsi utama yang menjalankan alur program utama karcis parkir CLI
-async function main() {
-    console.log("==================================================");
-    console.log("    SISTEM KARCIS PARKIR DIGITAL BERBASIS CLI     ");
-    console.log("                   PAKET C                        ");
-    console.log("==================================================\n");
-    // ==========================================
-    // 1. DEKLARASI VARIABEL & TIPE DATA
-    // Minimal menggunakan 3 tipe data: string, number, boolean
-    // Menggunakan const untuk nilai tetap dan let untuk nilai yang berubah
-    // ==========================================
-    const namaPetugas = "Kasir Pos 01"; // Tipe data: string (const)
-    let platNomor = ""; // Tipe data: string (let)
-    let jenisKendaraanOption = 0; // Tipe data: number (let)
-    let durasiParkir = 0; // Tipe data: number (let)
-    let isTiketHilang = false; // Tipe data: boolean (let)
-    let isMember = false; // Tipe data: boolean (let)
-    let opsiLayanan = 1; // Tipe data: number (let)
-    // Variabel penampung hasil perhitungan
-    let namaJenisKendaraan = ""; // Tipe data: string
-    let tarifJamPertama = 0; // Tipe data: number
-    let tarifJamBerikutnya = 0; // Tipe data: number
-    let dendaTiketHilang = 0; // Tipe data: number
-    let biayaLayananTambahan = 0; // Tipe data: number
-    let totalBiayaDasar = 0; // Tipe data: number
-    let jumlahDiskon = 0; // Tipe data: number
-    let bonusVoucher = 0; // Tipe data: number
-    let totalBiayaParkir = 0; // Tipe data: number
-    // ==========================================
-    // 2. PROSES INPUT DARI PENGGUNA VIA CLI
-    // ==========================================
-    platNomor = await askQuestion("Masukkan Plat Nomor Kendaraan (cth: N 1234 AB): ");
-    const inputJenis = await askQuestion("Pilih Jenis Kendaraan (1: Motor, 2: Mobil, 3: Truk/Bus): ");
-    jenisKendaraanOption = parseInt(inputJenis) || 0; // Mengubah string input menjadi number
-    const inputDurasi = await askQuestion("Masukkan Durasi Parkir (dalam jam): ");
-    durasiParkir = parseFloat(inputDurasi) || 0; // Mengubah string input menjadi number decimal
-    const inputHilang = await askQuestion("Apakah Tiket Hilang? (y/n): ");
-    // Penggunaan Operator Logika '||' dan Operator Perbandingan '==='
-    isTiketHilang = (inputHilang.toLowerCase() === 'y' || inputHilang.toLowerCase() === 'ya');
-    const inputMember = await askQuestion("Apakah Kendaraan Memiliki Member? (y/n): ");
-    isMember = (inputMember.toLowerCase() === 'y' || inputMember.toLowerCase() === 'ya');
-    const inputLayanan = await askQuestion("Pilih Layanan (1: Tanpa Cuci, 2: Cuci Standar, 3: Cuci Wax Premium): ");
-    opsiLayanan = parseInt(inputLayanan) || 1;
-    console.log("\n--------------------------------------------------");
-    console.log("MEMPROSES PERHITUNGAN TICKET PARKIR...");
-    console.log("--------------------------------------------------\n");
-    // ==========================================
-    // 3. SELEKSI KONDISI & PERHITUNGAN TARIFF (PAKET C REQUIREMENT)
-    // Syarat Paket C: Minimal 4 IF, Minimal 2 Switch, Minimal 2 Level Nested
-    // ==========================================
-    // --- RANTAI IF 1 (Kondisi Logika Jamak + Validasi Input Utama) ---
-    // Operator Perbandingan: '<=', '==='
-    // Operator Logika: '||' (OR)
-    if (durasiParkir <= 0 || platNomor.trim() === "") {
-        console.log(" [ERROR] Input tidak valid! Durasi harus > 0 jam dan Plat Nomor tidak boleh kosong.");
-        rl.close();
+const readline = __importStar(require("readline-sync"));
+const namaPetugas = "Kasir Pos 01";
+const dataKendaraan = [];
+let nomorUrut = 1;
+// ==========================================
+// FUNGSI BANTUAN
+// ==========================================
+// Cek array: apakah plat ada dan statusnya masih terparkir
+function masihTerparkir(plat) {
+    for (const kendaraan of dataKendaraan) {
+        if (kendaraan.plat === plat && kendaraan.status === "Terparkir") {
+            return true;
+        }
+    }
+    return false;
+}
+// Format HH:MM dengan HH 00-23 dan MM 00-59
+function jamValid(jam) {
+    return /^([01]\d|2[0-3]):[0-5]\d$/.test(jam);
+}
+// ==========================================
+// FITUR CREATE: KENDARAAN MASUK
+// ==========================================
+function kendaraanMasuk() {
+    console.log("\n=== MENU KENDARAAN MASUK ===");
+    // 1. Input dan validasi plat nomor
+    const plat = readline.question("Masukkan plat nomor: ").trim().toUpperCase();
+    if (plat === "") {
+        console.log("Pesan : plat nomor wajib diisi");
         return;
     }
-    else {
-        // ========================================================
-        // NESTED LEVEL 1: Seluruh logika utama berada dalam else IF 1
-        // ========================================================
-        // --- PERNYATAAN SWITCH 1 (Penetapan Tarif Berdasarkan Jenis Kendaraan) ---
-        // Minimal 3 Case + Default + Break
-        switch (jenisKendaraanOption) {
+    if (masihTerparkir(plat)) {
+        console.log("Pesan : kendaraan masih terparkir");
+        return;
+    }
+    // 2. Input dan validasi jam masuk
+    const jamMasuk = readline.question("Masukkan jam masuk (HH:MM): ").trim();
+    if (!jamValid(jamMasuk)) {
+        console.log("Pesan : format jam tidak valid");
+        return;
+    }
+    // 3. Tampilkan dan validasi pilihan jenis kendaraan
+    console.log("\nPilihan jenis kendaraan:");
+    console.log("1. Motor");
+    console.log("2. Mobil");
+    console.log("3. Truk/Bus");
+    const pilihanJenis = readline.question("Pilih jenis kendaraan (1-3): ").trim();
+    // 4. Tentukan jenis kendaraan sesuai pilihan
+    let jenisKendaraan;
+    switch (pilihanJenis) {
+        case "1":
+            jenisKendaraan = "Motor";
+            break;
+        case "2":
+            jenisKendaraan = "Mobil";
+            break;
+        case "3":
+            jenisKendaraan = "Truk/Bus";
+            break;
+        default:
+            console.log("Pesan : pilihan jenis kendaraan tidak valid");
+            return;
+    }
+    // 5. Buat ID karcis otomatis
+    const id = "KRC" + String(nomorUrut).padStart(3, "0");
+    // 6. Bentuk objek kendaraan
+    const kendaraanBaru = {
+        id: id,
+        plat: plat,
+        jamMasuk: jamMasuk,
+        jenisKendaraan: jenisKendaraan,
+        status: "Terparkir"
+    };
+    // 7. Simpan objek ke array
+    dataKendaraan.push(kendaraanBaru);
+    nomorUrut++;
+    // 8. Cetak struk masuk
+    console.log("\n========== STRUK MASUK ==========");
+    console.log(`Petugas         : ${namaPetugas}`);
+    console.log(`ID Karcis       : ${kendaraanBaru.id}`);
+    console.log(`Plat Nomor      : ${kendaraanBaru.plat}`);
+    console.log(`Jam Masuk       : ${kendaraanBaru.jamMasuk}`);
+    console.log(`Jenis Kendaraan : ${kendaraanBaru.jenisKendaraan}`);
+    console.log("=================================");
+}
+// Fungsi untuk kendaraan keluar
+function kendaraanKeluar() {
+    console.log("\n=== MENU KENDARAAN KELUAR ===");
+    console.log("Fitur kendaraan keluar dijalankan.");
+    // Codingan fitur kendaraan keluar diletakkan di sini
+    // 1. Input ID karcis
+    const idKarcis = readline.question("Masukkan ID karcis: ").trim().toUpperCase();
+    // 2. Cari ID karcis di array (hanya yang masih terparkir)
+    let kendaraan = undefined;
+    for (const k of dataKendaraan) {
+        if (k.id === idKarcis && k.status === "Terparkir") {
+            kendaraan = k;
+            break;
+        }
+    }
+    // 3. Data karcis ditemukan?
+    if (kendaraan === undefined) {
+        console.log("Pesan : karcis tidak ditemukan");
+        return;
+    }
+    // 4. Input dan validasi jam keluar
+    const jamKeluar = readline.question("Masukkan jam keluar (HH:MM): ").trim();
+    if (!jamValid(jamKeluar)) {
+        console.log("Pesan : format jam tidak valid");
+        return;
+    }
+    // 5. Ubah jam masuk & keluar ke menit
+    const [jamMasukJam, jamMasukMenit] = kendaraan.jamMasuk.split(":").map(Number);
+    const [jamKeluarJam, jamKeluarMenit] = jamKeluar.split(":").map(Number);
+    const menitMasuk = jamMasukJam * 60 + jamMasukMenit;
+    let menitKeluar = jamKeluarJam * 60 + jamKeluarMenit;
+    // Jika jam keluar < jam masuk, tambahkan 24 x 60 menit
+    if (menitKeluar < menitMasuk) {
+        menitKeluar += 24 * 60;
+    }
+    // 6. Hitung selisih menit dan durasi parkir
+    const selisihMenit = menitKeluar - menitMasuk;
+    const durasiParkir = Math.max(1, Math.ceil(selisihMenit / 60));
+    // 7. Input dan validasi jenis kendaraan
+    console.log("\nPilihan jenis kendaraan:");
+    console.log("1. Sepeda Motor");
+    console.log("2. Mobil");
+    console.log("3. Truk/Bus");
+    const pilihanJenis = readline.question("Pilih jenis kendaraan (1-3): ").trim();
+    let jenisKendaraan;
+    let tarifParkir;
+    let dendaKarcisHilang;
+    // 8. Hitung tarif dan tentukan denda sesuai jenis kendaraan
+    switch (pilihanJenis) {
+        case "1":
+            jenisKendaraan = "Sepeda Motor";
+            tarifParkir = 3000 + (durasiParkir - 1) * 1000;
+            dendaKarcisHilang = 10000;
+            break;
+        case "2":
+            jenisKendaraan = "Mobil";
+            tarifParkir = 5000 + (durasiParkir - 1) * 2000;
+            dendaKarcisHilang = 15000;
+            break;
+        case "3":
+            jenisKendaraan = "Truk/Bus";
+            tarifParkir = 7000 + (durasiParkir - 1) * 3000;
+            dendaKarcisHilang = 20000;
+            break;
+        default:
+            console.log("Pesan : jenis kendaraan tidak valid");
+            return;
+    }
+    // 9. Apakah karcis hilang?
+    let karcisHilang = false;
+    let inputHilang = "";
+    while (inputHilang !== "Y" && inputHilang !== "T") {
+        inputHilang = readline.question("Apakah karcis hilang? (Y/T): ").trim().toUpperCase();
+        if (inputHilang !== "Y" && inputHilang !== "T") {
+            console.log("Pesan : masukkan Y (ya) atau T (tidak)");
+        }
+    }
+    karcisHilang = inputHilang === "Y";
+    const denda = karcisHilang ? dendaKarcisHilang : 0;
+    // 10. Sub total = tarif parkir + denda
+    const subTotal = tarifParkir + denda;
+    // 11. Apakah ada member?
+    let inputMember = "";
+    while (inputMember !== "Y" && inputMember !== "T") {
+        inputMember = readline.question("Apakah member? (Y/T): ").trim().toUpperCase();
+        if (inputMember !== "Y" && inputMember !== "T") {
+            console.log("Pesan : masukkan Y (ya) atau T (tidak)");
+        }
+    }
+    const diskon = inputMember === "Y" ? 0.1 * subTotal : 0;
+    // 12. Total bayar = sub total - diskon
+    const totalBayar = subTotal - diskon;
+    // 13. Cetak struk keluar
+    const rp = (angka) => "Rp " + angka.toLocaleString("id-ID");
+    console.log("\n========== STRUK KELUAR ==========");
+    console.log(`Petugas         : ${namaPetugas}`);
+    console.log(`ID Karcis       : ${kendaraan.id}`);
+    console.log(`Plat Nomor      : ${kendaraan.plat}`);
+    console.log(`Jenis Kendaraan : ${jenisKendaraan}`);
+    console.log(`Jam Masuk       : ${kendaraan.jamMasuk}`);
+    console.log(`Jam Keluar      : ${jamKeluar}`);
+    console.log(`Durasi Parkir   : ${durasiParkir} jam`);
+    console.log(`Tarif Parkir    : ${rp(tarifParkir)}`);
+    console.log(`Denda           : ${rp(denda)}`);
+    console.log(`Sub Total       : ${rp(subTotal)}`);
+    console.log(`Diskon Member   : ${rp(diskon)}`);
+    console.log(`Total Bayar     : ${rp(totalBayar)}`);
+    console.log("==================================");
+    // 14. Ubah status kendaraan menjadi keluar
+    kendaraan.status = "Keluar";
+    // 15. Kembali ke menu utama (otomatis setelah fungsi selesai)
+}
+// Fungsi untuk melihat kendaraan terparkir
+function lihatKendaraanTerparkir() {
+    console.log("\n=== DATA KENDARAAN TERPARKIR ===");
+    console.log("Menampilkan data kendaraan yang masih parkir.");
+    // Codingan fitur Read diletakkan di sini
+}
+// Fungsi untuk update data karcis
+function updateDataKarcis() {
+    console.log("\n=== UPDATE DATA KARCIS ===");
+    console.log("Fitur update data karcis dijalankan.");
+    // Codingan fitur Update diletakkan di sini
+}
+// Fungsi untuk menghapus data kendaraan keluar
+function hapusDataKendaraanKeluar() {
+    console.log("\n=== HAPUS DATA KENDARAAN KELUAR ===");
+    console.log("Fitur hapus data kendaraan keluar dijalankan.");
+    // Codingan fitur Delete diletakkan di sini
+}
+// Variabel pilihan menu
+let pilihan;
+// Perulangan menu utama
+do {
+    console.log("\n==================================");
+    console.log("     SISTEM KARCIS PARKIR DIGITAL");
+    console.log("==================================");
+    console.log("1. Kendaraan Masuk");
+    console.log("2. Kendaraan Keluar");
+    console.log("3. Lihat Kendaraan Terparkir");
+    console.log("4. Update Data Karcis");
+    console.log("5. Hapus Data Kendaraan Keluar");
+    console.log("6. Keluar");
+    console.log("==================================");
+    // Input pilihan pengguna
+    pilihan = readline.questionInt("Masukkan pilihan menu (1-6): ");
+    // Validasi pilihan menu
+    if (pilihan >= 1 && pilihan <= 6) {
+        // Menjalankan menu berdasarkan pilihan
+        switch (pilihan) {
             case 1:
-                namaJenisKendaraan = "Sepeda Motor";
-                tarifJamPertama = 3000;
-                tarifJamBerikutnya = 2000;
-                dendaTiketHilang = 15000;
-                // ----------------------------------------------------
-                // NESTED LEVEL 2: IF di dalam Switch 1 (Case 1)
-                // ----------------------------------------------------
-                if (durasiParkir > 1) {
-                    // Operator Aritmatika: '-', '*', '+'
-                    totalBiayaDasar = tarifJamPertama + ((durasiParkir - 1) * tarifJamBerikutnya);
-                }
-                else {
-                    totalBiayaDasar = tarifJamPertama;
-                }
+                kendaraanMasuk();
                 break;
             case 2:
-                namaJenisKendaraan = "Mobil Roda 4";
-                tarifJamPertama = 6000;
-                tarifJamBerikutnya = 4000;
-                dendaTiketHilang = 30000;
-                // ----------------------------------------------------
-                // NESTED LEVEL 2: IF di dalam Switch 1 (Case 2)
-                // ----------------------------------------------------
-                if (durasiParkir > 1) {
-                    totalBiayaDasar = tarifJamPertama + ((durasiParkir - 1) * tarifJamBerikutnya);
-                }
-                else {
-                    totalBiayaDasar = tarifJamPertama;
-                }
+                kendaraanKeluar();
                 break;
             case 3:
-                namaJenisKendaraan = "Truk / Bus / Roda 6+";
-                tarifJamPertama = 10000;
-                tarifJamBerikutnya = 7000;
-                dendaTiketHilang = 50000;
-                // ----------------------------------------------------
-                // NESTED LEVEL 2: IF di dalam Switch 1 (Case 3)
-                // ----------------------------------------------------
-                if (durasiParkir > 1) {
-                    totalBiayaDasar = tarifJamPertama + ((durasiParkir - 1) * tarifJamBerikutnya);
-                }
-                else {
-                    totalBiayaDasar = tarifJamPertama;
-                }
+                lihatKendaraanTerparkir();
                 break;
-            default:
-                console.log(" [WARNING] Jenis Kendaraan Tidak Dikenali! Menggunakan tarif standar mobil.");
-                namaJenisKendaraan = "Kendaraan Umum";
-                tarifJamPertama = 5000;
-                tarifJamBerikutnya = 3000;
-                dendaTiketHilang = 20000;
-                totalBiayaDasar = tarifJamPertama + ((durasiParkir - 1) * tarifJamBerikutnya);
+            case 4:
+                updateDataKarcis();
                 break;
-        } // Akhir SWITCH 1
-        // --- PERNYATAAN SWITCH 2 (Penetapan Biaya Layanan Tambahan) ---
-        // Minimal 3 Case + Default + Break
-        switch (opsiLayanan) {
-            case 2:
-                biayaLayananTambahan = 15000; // Tarif Cuci Standar
+            case 5:
+                hapusDataKendaraanKeluar();
                 break;
-            case 3:
-                biayaLayananTambahan = 35000; // Tarif Cuci Wax Premium
+            case 6:
+                console.log("\nTerima kasih telah menggunakan");
+                console.log("Sistem Karcis Parkir Digital.");
                 break;
-            case 1:
-            default:
-                // Compound Operator: '*='
-                biayaLayananTambahan *= 0; // Bernilai 0
-                break;
-        } // Akhir SWITCH 2
-        // --- RANTAI IF 2 (Perhitungan Denda Tiket Hilang) ---
-        // Operator Perbandingan: '==='
-        if (isTiketHilang === true) {
-            // Compound Operator: '+='
-            totalBiayaParkir += dendaTiketHilang;
-        }
-        else {
-            // Compound Operator: '+='
-            totalBiayaParkir += 0;
-        }
-        // --- RANTAI IF 3 (Perhitungan Diskon Member dengan Operator Logika Kompleks) ---
-        // Operator Logika: '&&' (AND), '!' (NOT)
-        // Operator Perbandingan: '>'
-        if (isMember && !isTiketHilang && totalBiayaDasar > 0) {
-            // Operator Aritmatika: '*', '/' (Diskon 10% dari tarif dasar)
-            jumlahDiskon = (totalBiayaDasar * 10) / 100;
-        }
-        else if (isMember && isTiketHilang) {
-            console.log(" [INFO] Diskon Member tidak berlaku karena tiket parkir hilang.");
-            jumlahDiskon = 0;
-        }
-        else {
-            jumlahDiskon = 0;
         }
         // --- RANTAI IF 4 (Bonus Cash Voucher untuk Parkir Biaya Tinggi) ---
         // Operator Perbandingan: '>='
@@ -239,9 +324,12 @@ async function main() {
         console.log("==================================================\n");
         console.log("PEMBUATAN PR MEGA");
     }
-    // Menutup interface readline setelah program selesai
-    rl.close();
-}
-// Memanggil fungsi utama untuk mengeksekusi program
-main();
+    else {
+        // Pesan jika pilihan tidak valid
+        console.log("\nPilihan tidak valid!");
+        console.log("Silakan masukkan angka 1 sampai 6.");
+    }
+} while (pilihan !== 6);
+// Program selesai
+console.log("\nProgram selesai.");
 //# sourceMappingURL=index.js.map
