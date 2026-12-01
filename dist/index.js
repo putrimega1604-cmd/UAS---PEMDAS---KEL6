@@ -1,6 +1,6 @@
 "use strict";
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
+    if (k2 === undefined) k2 = k;z
     var desc = Object.getOwnPropertyDescriptor(m, k);
     if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
       desc = { enumerable: true, get: function() { return m[k]; } };
@@ -237,6 +237,7 @@ async function main() {
         console.log("==================================================");
         console.log("    Terima Kasih Telah Menggunakan Layanan Kami   ");
         console.log("==================================================\n");
+        console.log("PEMBUATAN PR MEGA");
     }
     // Menutup interface readline setelah program selesai
     rl.close();
