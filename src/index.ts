@@ -490,6 +490,67 @@ function hapusDataKendaraanKeluar(): void {
     // Kembali ke menu utama (otomatis setelah fungsi selesai)
 }
 
+// ==========================================
+// FITUR SEARCH: CARI DATA KENDARAAN
+// ==========================================
+function cariDataKendaraan(): void {
+    console.log("\n=== CARI DATA KENDARAAN ===");
+    console.log("Fitur cari data kendaraan dijalankan.");
+
+    // Input plat nomor yang dicari
+    const kataKunci: string = readline.question("Masukkan plat nomor yang dicari: ").trim().toUpperCase();
+
+    // Apakah plat nomor terisi?
+    if (kataKunci === "") {
+        // Tidak: tampilkan pesan
+        console.log("Pesan : plat nomor wajib diisi");
+        return;
+    }
+
+    // Cari data di array berdasarkan plat nomor (semua status)
+    const hasilPencarian: Kendaraan[] = [];
+
+    for (const k of dataKendaraan) {
+        if (k.plat.includes(kataKunci)) {
+            hasilPencarian.push(k);
+        }
+    }
+
+    // Data kendaraan ditemukan?
+    if (hasilPencarian.length === 0) {
+        // Tidak: tampilkan pesan
+        console.log("Pesan : data kendaraan tidak ditemukan");
+        return;
+    }
+
+    // Ya: tampilkan tabel setiap kendaraan (ID karcis, plat nomor, jenis kendaraan, jam masuk, status)
+    console.log("\n=======================================================================");
+    console.log(
+        `${"No".padEnd(4)}${"ID Karcis".padEnd(12)}${"Plat Nomor".padEnd(15)}` +
+        `${"Jenis Kendaraan".padEnd(18)}${"Jam Masuk".padEnd(11)}${"Status"}`
+    );
+    console.log("=======================================================================");
+
+    let nomor: number = 1;
+
+    for (const k of hasilPencarian) {
+        console.log(
+            `${String(nomor).padEnd(4)}` +
+            `${k.id.padEnd(12)}` +
+            `${k.plat.padEnd(15)}` +
+            `${k.jenisKendaraan.padEnd(18)}` +
+            `${k.jamMasuk.padEnd(11)}` +
+            `${k.status}`
+        );
+        nomor++;
+    }
+
+    console.log("=======================================================================");
+    console.log(`Total data ditemukan : ${hasilPencarian.length}`);
+
+    // Kembali ke menu utama (otomatis setelah fungsi selesai)
+}
+
 // Variabel pilihan menu
 let pilihan: number;
 
@@ -503,14 +564,15 @@ do {
     console.log("3. Lihat Kendaraan Terparkir");
     console.log("4. Update Data Karcis");
     console.log("5. Hapus Data Kendaraan Keluar");
-    console.log("6. Keluar");
+    console.log("6. Cari Data Kendaraan");
+    console.log("7. Keluar");
     console.log("==================================");
 
     // Input pilihan pengguna
-    pilihan = readline.questionInt("Masukkan pilihan menu (1-6): ");
+    pilihan = readline.questionInt("Masukkan pilihan menu (1-7): ");
 
     // Validasi pilihan menu
-    if (pilihan >= 1 && pilihan <= 6) {
+    if (pilihan >= 1 && pilihan <= 7) {
 
         // Menjalankan menu berdasarkan pilihan
         switch (pilihan) {
@@ -535,6 +597,10 @@ do {
                 break;
 
             case 6:
+                cariDataKendaraan();
+                break;
+
+            case 7:
                 console.log("\nTerima kasih telah menggunakan");
                 console.log("Sistem Karcis Parkir Digital.");
                 break;
@@ -543,10 +609,10 @@ do {
     } else {
         // Pesan jika pilihan tidak valid
         console.log("\nPilihan tidak valid!");
-        console.log("Silakan masukkan angka 1 sampai 6.");
+        console.log("Silakan masukkan angka 1 sampai 7.");
     }
 
-} while (pilihan !== 6);
+} while (pilihan !== 7);
 
 // Program selesai
 console.log("\nProgram selesai.");
