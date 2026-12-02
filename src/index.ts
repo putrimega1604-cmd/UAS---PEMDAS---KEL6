@@ -119,9 +119,7 @@ function kendaraanMasuk(): void {
 function kendaraanKeluar(): void {
     console.log("\n=== MENU KENDARAAN KELUAR ===");
     console.log("Fitur kendaraan keluar dijalankan.");
-    
-    // Codingan fitur kendaraan keluar diletakkan di sini
-
+    1
     // Input ID karcis
     const idKarcis: string = readline.question("Masukkan ID karcis: ").trim().toUpperCase();
 
@@ -264,8 +262,6 @@ function lihatKendaraanTerparkir(): void {
     console.log("\n=== DATA KENDARAAN TERPARKIR ===");
     console.log("Menampilkan data kendaraan yang masih parkir.");
 
-    // Codingan fitur Read diletakkan di sini
-
     // Ambil data kendaraan dari array
     // Filter data dengan status terparkir
     const kendaraanTerparkir: Kendaraan[] = [];
@@ -312,8 +308,6 @@ function lihatKendaraanTerparkir(): void {
 function updateDataKarcis(): void {
     console.log("\n=== UPDATE DATA KARCIS ===");
     console.log("Fitur update data karcis dijalankan.");
-
-    // Codingan fitur Update diletakkan di sini
 
     // Input ID karcis
     const idKarcis: string = readline.question("Masukkan ID karcis: ").trim().toUpperCase();
@@ -417,7 +411,64 @@ function hapusDataKendaraanKeluar(): void {
     console.log("\n=== HAPUS DATA KENDARAAN KELUAR ===");
     console.log("Fitur hapus data kendaraan keluar dijalankan.");
 
-    // Codingan fitur Delete diletakkan di sini
+    // Input ID karcis
+    const idKarcis: string = readline.question("Masukkan ID karcis: ").trim().toUpperCase();
+
+    // Cari ID karcis di array (semua status)
+    let kendaraan: Kendaraan | undefined = undefined;
+
+    for (const k of dataKendaraan) {
+        if (k.id === idKarcis) {
+            kendaraan = k;
+            break;
+        }
+    }
+
+    // Data karcis ditemukan?
+    if (kendaraan === undefined) {
+        console.log("Pesan : data tidak ditemukan");
+        return;
+    }
+
+    // Status kendaraan sudah keluar?
+    if (kendaraan.status !== "Keluar") {
+        console.log("Pesan : kendaraan masih terparkir, data tidak dapat dihapus");
+        return;
+    }
+
+    // Tampilkan data yang akan dihapus
+    console.log("\n========== DATA YANG AKAN DIHAPUS ==========");
+    console.log(`ID Karcis       : ${kendaraan.id}`);
+    console.log(`Plat Nomor      : ${kendaraan.plat}`);
+    console.log(`Jam Masuk       : ${kendaraan.jamMasuk}`);
+    console.log(`Jenis Kendaraan : ${kendaraan.jenisKendaraan}`);
+    console.log(`Status          : ${kendaraan.status}`);
+    console.log("============================================");
+
+    // Konfirmasi penghapusan
+    let inputKonfirmasi: string = "";
+
+    while (inputKonfirmasi !== "Y" && inputKonfirmasi !== "T") {
+        inputKonfirmasi = readline.question("Yakin ingin menghapus data ini? (Y/T): ").trim().toUpperCase();
+
+        if (inputKonfirmasi !== "Y" && inputKonfirmasi !== "T") {
+            console.log("Pesan : masukkan Y (ya) atau T (tidak)");
+        }
+    }
+
+    if (inputKonfirmasi === "T") {
+        console.log("Pesan : penghapusan data dibatalkan");
+        return;
+    }
+
+    // Hapus objek dari array
+    const indeks: number = dataKendaraan.indexOf(kendaraan);
+    dataKendaraan.splice(indeks, 1);
+
+    // Tampilkan pesan data berhasil dihapus
+    console.log("Pesan : data kendaraan keluar berhasil dihapus");
+
+    // Kembali ke menu utama (otomatis setelah fungsi selesai)
 }
 
 // Variabel pilihan menu
