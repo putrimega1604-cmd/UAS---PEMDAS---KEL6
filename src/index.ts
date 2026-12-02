@@ -14,7 +14,6 @@ interface Kendaraan {
 const namaPetugas: string = "Kasir Pos 01";
 const dataKendaraan: Kendaraan[] = [];
 let nomorUrut: number = 1;
-
 // ==========================================
 // FUNGSI BANTUAN
 // ==========================================
