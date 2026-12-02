@@ -119,7 +119,9 @@ function kendaraanMasuk(): void {
 function kendaraanKeluar(): void {
     console.log("\n=== MENU KENDARAAN KELUAR ===");
     console.log("Fitur kendaraan keluar dijalankan.");
-    1
+    
+    // Codingan fitur kendaraan keluar diletakkan di sini
+
     // Input ID karcis
     const idKarcis: string = readline.question("Masukkan ID karcis: ").trim().toUpperCase();
 
@@ -312,7 +314,7 @@ function updateDataKarcis(): void {
     // Input ID karcis
     const idKarcis: string = readline.question("Masukkan ID karcis: ").trim().toUpperCase();
 
-    // Cari ID karcis di array (hanya yang masih terparkir)
+    // Cari data di array berdasarkan ID karcis dan status Terparkir
     let kendaraan: Kendaraan | undefined = undefined;
 
     for (const k of dataKendaraan) {
@@ -324,50 +326,41 @@ function updateDataKarcis(): void {
 
     // Data karcis ditemukan?
     if (kendaraan === undefined) {
-        console.log("Pesan : karcis tidak ditemukan");
+        // Tidak: tampilkan pesan
+        console.log("Pesan : data karcis tidak ditemukan");
         return;
     }
 
-    // Tampilkan data karcis saat ini
+    // Ya: tampilkan data lama (plat, jenis kendaraan, jam masuk)
     console.log("\n========== DATA KARCIS SAAT INI ==========");
-    console.log(`ID Karcis       : ${kendaraan.id}`);
     console.log(`Plat Nomor      : ${kendaraan.plat}`);
-    console.log(`Jam Masuk       : ${kendaraan.jamMasuk}`);
     console.log(`Jenis Kendaraan : ${kendaraan.jenisKendaraan}`);
+    console.log(`Jam Masuk       : ${kendaraan.jamMasuk}`);
     console.log("==========================================");
-    console.log("Kosongkan input (tekan Enter) jika data tidak ingin diubah.");
 
-    // Input dan validasi plat nomor baru
+    // Input plat nomor baru
     const platBaru: string = readline.question("Masukkan plat nomor baru: ").trim().toUpperCase();
 
-    if (platBaru !== "" && platBaru !== kendaraan.plat && masihTerparkir(platBaru)) {
-        console.log("Pesan : kendaraan masih terparkir");
+    // Apakah plat nomor baru terisi?
+    if (platBaru === "") {
+        // Tidak: tampilkan pesan
+        console.log("Pesan : plat nomor harus diisi");
         return;
     }
 
-    // Input dan validasi jam masuk baru
-    const jamMasukBaru: string = readline.question("Masukkan jam masuk baru (HH:MM): ").trim();
-
-    if (jamMasukBaru !== "" && !jamValid(jamMasukBaru)) {
-        console.log("Pesan : format jam tidak valid");
-        return;
-    }
-
-    // Tampilkan dan validasi pilihan jenis kendaraan baru
+    // Ya: tampilkan dan input jenis kendaraan baru
     console.log("\nPilihan jenis kendaraan:");
-    console.log("1. Motor");
+    console.log("1. Sepeda Motor");
     console.log("2. Mobil");
     console.log("3. Truk/Bus");
     const pilihanJenis: string = readline.question("Pilih jenis kendaraan baru (1-3): ").trim();
 
-    // Tentukan jenis kendaraan sesuai pilihan
-    let jenisKendaraanBaru: string = kendaraan.jenisKendaraan;
+    // Apakah input jenis kendaraan valid?
+    let jenisKendaraanBaru: string;
 
     switch (pilihanJenis) {
-        case "":
-            break;
         case "1":
-            jenisKendaraanBaru = "Motor";
+            jenisKendaraanBaru = "Sepeda Motor";
             break;
         case "2":
             jenisKendaraanBaru = "Mobil";
@@ -376,29 +369,27 @@ function updateDataKarcis(): void {
             jenisKendaraanBaru = "Truk/Bus";
             break;
         default:
-            console.log("Pesan : pilihan jenis kendaraan tidak valid");
+            // Tidak: tampilkan pesan
+            console.log("Pesan : jenis kendaraan tidak valid");
             return;
     }
 
-    // Simpan perubahan ke objek di array (ID dan status tidak diubah)
-    if (platBaru !== "") {
-        kendaraan.plat = platBaru;
+    // Ya: input jam masuk baru
+    const jamMasukBaru: string = readline.question("Masukkan jam masuk baru (HH:MM): ").trim();
+
+    // Format jam baru valid?
+    if (!jamValid(jamMasukBaru)) {
+        // Tidak: tampilkan pesan
+        console.log("Pesan : format jam tidak valid");
+        return;
     }
 
-    if (jamMasukBaru !== "") {
-        kendaraan.jamMasuk = jamMasukBaru;
-    }
-
+    // Ya: perbarui properti objek di array (plat nomor, jenis kendaraan, jam masuk)
+    kendaraan.plat = platBaru;
     kendaraan.jenisKendaraan = jenisKendaraanBaru;
+    kendaraan.jamMasuk = jamMasukBaru;
 
-    // Cetak data karcis setelah diperbarui
-    console.log("\n====== DATA KARCIS SETELAH UPDATE ======");
-    console.log(`Petugas         : ${namaPetugas}`);
-    console.log(`ID Karcis       : ${kendaraan.id}`);
-    console.log(`Plat Nomor      : ${kendaraan.plat}`);
-    console.log(`Jam Masuk       : ${kendaraan.jamMasuk}`);
-    console.log(`Jenis Kendaraan : ${kendaraan.jenisKendaraan}`);
-    console.log("=========================================");
+    // Tampilkan pesan data karcis berhasil diperbarui
     console.log("Pesan : data karcis berhasil diperbarui");
 
     // Kembali ke menu utama (otomatis setelah fungsi selesai)
@@ -411,28 +402,56 @@ function hapusDataKendaraanKeluar(): void {
     console.log("\n=== HAPUS DATA KENDARAAN KELUAR ===");
     console.log("Fitur hapus data kendaraan keluar dijalankan.");
 
-    // Input ID karcis
-    const idKarcis: string = readline.question("Masukkan ID karcis: ").trim().toUpperCase();
+    // Ambil data kendaraan dengan status keluar
+    const kendaraanKeluarList: Kendaraan[] = [];
 
-    // Cari ID karcis di array (semua status)
+    for (const k of dataKendaraan) {
+        if (k.status === "Keluar") {
+            kendaraanKeluarList.push(k);
+        }
+    }
+
+    // Data kendaraan berstatus keluar?
+    if (kendaraanKeluarList.length === 0) {
+        // Tidak: tampilkan pesan
+        console.log("Pesan : tidak ada data yang dapat dihapus");
+        return;
+    }
+
+    // Ya: tampilkan data kendaraan keluar (ID karcis dan plat nomor)
+    console.log("\n==================================");
+    console.log(`${"No".padEnd(4)}${"ID Karcis".padEnd(12)}${"Plat Nomor"}`);
+    console.log("==================================");
+
+    let nomor: number = 1;
+
+    for (const k of kendaraanKeluarList) {
+        console.log(
+            `${String(nomor).padEnd(4)}` +
+            `${k.id.padEnd(12)}` +
+            `${k.plat}`
+        );
+        nomor++;
+    }
+
+    console.log("==================================");
+
+    // Input ID karcis yang akan dihapus
+    const idKarcis: string = readline.question("Masukkan ID karcis yang akan dihapus: ").trim().toUpperCase();
+
+    // Cari data dengan ID cocok dan status = keluar
     let kendaraan: Kendaraan | undefined = undefined;
 
     for (const k of dataKendaraan) {
-        if (k.id === idKarcis) {
+        if (k.id === idKarcis && k.status === "Keluar") {
             kendaraan = k;
             break;
         }
     }
 
-    // Data karcis ditemukan?
+    // Data ditemukan dan boleh dihapus?
     if (kendaraan === undefined) {
-        console.log("Pesan : data tidak ditemukan");
-        return;
-    }
-
-    // Status kendaraan sudah keluar?
-    if (kendaraan.status !== "Keluar") {
-        console.log("Pesan : kendaraan masih terparkir, data tidak dapat dihapus");
+        console.log("Pesan : data tidak ditemukan atau kendaraan belum keluar");
         return;
     }
 
@@ -445,7 +464,7 @@ function hapusDataKendaraanKeluar(): void {
     console.log(`Status          : ${kendaraan.status}`);
     console.log("============================================");
 
-    // Konfirmasi penghapusan
+    // Konfirmasi hapus?
     let inputKonfirmasi: string = "";
 
     while (inputKonfirmasi !== "Y" && inputKonfirmasi !== "T") {
@@ -457,16 +476,16 @@ function hapusDataKendaraanKeluar(): void {
     }
 
     if (inputKonfirmasi === "T") {
-        console.log("Pesan : penghapusan data dibatalkan");
+        console.log("Pesan : penghapusan dibatalkan");
         return;
     }
 
-    // Hapus objek dari array
+    // Hapus elemen array: dataKendaraan.splice(indeks, 1)
     const indeks: number = dataKendaraan.indexOf(kendaraan);
     dataKendaraan.splice(indeks, 1);
 
     // Tampilkan pesan data berhasil dihapus
-    console.log("Pesan : data kendaraan keluar berhasil dihapus");
+    console.log("Pesan : data berhasil dihapus");
 
     // Kembali ke menu utama (otomatis setelah fungsi selesai)
 }
