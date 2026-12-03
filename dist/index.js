@@ -164,32 +164,12 @@ function kendaraanKeluar() {
     console.log("2. Mobil");
     console.log("3. Truk/Bus");
     const pilihanJenis = readline.question("Pilih jenis kendaraan (1-3): ").trim();
-    let jenisKendaraan;
-    let tarifParkir;
-    let dendaKarcisHilang;
-    // Hitung tarif dan tentukan denda sesuai jenis kendaraan
-    switch (pilihanJenis) {
-        case "1":
-            jenisKendaraan = "Sepeda Motor";
-            tarifParkir = 3000 + (durasiParkir - 1) * 1000;
-            dendaKarcisHilang = 10000;
-            break;
-        case "2":
-            jenisKendaraan = "Mobil";
-            tarifParkir = 5000 + (durasiParkir - 1) * 2000;
-            dendaKarcisHilang = 15000;
-            break;
-        case "3":
-            jenisKendaraan = "Truk/Bus";
-            tarifParkir = 7000 + (durasiParkir - 1) * 3000;
-            dendaKarcisHilang = 20000;
-            break;
-        default:
-            console.log("Pesan : jenis kendaraan tidak valid");
-            return;
+    // Validasi jenis kendaraan sebelum lanjut ke pertanyaan karcis hilang
+    if (pilihanJenis !== "1" && pilihanJenis !== "2" && pilihanJenis !== "3") {
+        console.log("Pesan : jenis kendaraan tidak valid");
+        return;
     }
     // Apakah karcis hilang?
-    let karcisHilang = false;
     let inputHilang = "";
     while (inputHilang !== "Y" && inputHilang !== "T") {
         inputHilang = readline.question("Apakah karcis hilang? (Y/T): ").trim().toUpperCase();
@@ -197,8 +177,81 @@ function kendaraanKeluar() {
             console.log("Pesan : masukkan Y (ya) atau T (tidak)");
         }
     }
-    karcisHilang = inputHilang === "Y";
-    const denda = karcisHilang ? dendaKarcisHilang : 0;
+    const karcisHilang = inputHilang === "Y";
+    let jenisKendaraan;
+    let tarifParkir;
+    let denda;
+    // Tentukan tarif parkir dan denda: switch > if > if
+    switch (pilihanJenis) { // Level 1
+        case "1":
+            jenisKendaraan = "Sepeda Motor";
+            if (durasiParkir === 1) { // Level 2
+                tarifParkir = 3000;
+                if (karcisHilang) { // Level 3
+                    denda = 10000;
+                }
+                else {
+                    denda = 0;
+                }
+            }
+            else {
+                tarifParkir = 3000 + (durasiParkir - 1) * 1000;
+                if (karcisHilang) { // Level 3
+                    denda = 10000;
+                }
+                else {
+                    denda = 0;
+                }
+            }
+            break;
+        case "2":
+            jenisKendaraan = "Mobil";
+            if (durasiParkir === 1) { // Level 2
+                tarifParkir = 5000;
+                if (karcisHilang) { // Level 3
+                    denda = 15000;
+                }
+                else {
+                    denda = 0;
+                }
+            }
+            else {
+                tarifParkir = 5000 + (durasiParkir - 1) * 2000;
+                if (karcisHilang) { // Level 3
+                    denda = 15000;
+                }
+                else {
+                    denda = 0;
+                }
+            }
+            break;
+        case "3":
+            jenisKendaraan = "Truk/Bus";
+            if (durasiParkir === 1) { // Level 2
+                tarifParkir = 7000;
+                if (karcisHilang) { // Level 3
+                    denda = 20000;
+                }
+                else {
+                    denda = 0;
+                }
+            }
+            else {
+                tarifParkir = 7000 + (durasiParkir - 1) * 3000;
+                if (karcisHilang) { // Level 3
+                    denda = 20000;
+                }
+                else {
+                    denda = 0;
+                }
+            }
+            break;
+        default:
+            // Tidak akan tercapai karena sudah divalidasi di atas,
+            // dipertahankan sebagai pengaman dan agar TypeScript yakin semua variabel terisi
+            console.log("Pesan : jenis kendaraan tidak valid");
+            return;
+    }
     // Sub total = tarif parkir + denda
     const subTotal = tarifParkir + denda;
     // Apakah ada member?
@@ -235,39 +288,44 @@ function kendaraanKeluar() {
 // ==========================================
 // FITUR READ : LIHAT KENDARAAN TERPARKIR
 // ==========================================
+// Fungsi enter untuk menahan program sampai pengguna menekan Enter,
+function tekanEnter() {
+    readline.question("\nTekan Enter untuk kembali ke menu utama...");
+}
+// Menampilkan daftar kendaraan yang statusnya masih "Terparkir"
 function lihatKendaraanTerparkir() {
-    // Ambil data dari array utama program
-    // GANTI "dataKendaraan" dengan nama array yang dipakai di fitur create (yang di-.push)
-    const kendaraanTerparkir = dataKendaraan;
-    // Fungsi lokal untuk menunggu Enter (hanya berlaku di fitur ini)
-    function tekanEnter() {
-        readline.question("\nTekan Enter untuk kembali ke menu...");
+    console.log("\n====== DATA KENDARAAN TERPARKIR ======");
+    console.log("Menampilkan data kendaraan yang masih parkir.");
+    const kendaraanTerparkir = [];
+    // Menyaring data kendaraan berdasarkan status
+    for (const kendaraan of dataKendaraan) {
+        if (kendaraan.status === "Terparkir") {
+            kendaraanTerparkir.push(kendaraan);
+        }
     }
-    console.log("\n=== DAFTAR KENDARAAN TERPARKIR ===");
-    // Cek apakah ada kendaraan yang sedang terparkir
     if (kendaraanTerparkir.length === 0) {
-        console.log("Belum ada kendaraan yang terparkir.");
+        console.log("Pesan : tidak ada kendaraan yang sedang terparkir");
         tekanEnter();
         return;
     }
     // Menampilkan header tabel
-    console.log("\n==================================================");
-    console.log("No".padEnd(4) + "ID Karcis".padEnd(12) + "Plat Nomor".padEnd(15) + "Jenis Kendaraan");
-    console.log("==================================================");
+    console.log("\n================================================");
+    console.log(`${"No".padEnd(4)}${"ID Karcis".padEnd(12)}${"Plat Nomor".padEnd(15)}${"Jenis Kendaraan"}`);
+    console.log("================================================");
     // Nomor urut baris
     let nomor = 1;
     // Menampilkan setiap kendaraan sebagai satu baris tabel
     for (const kendaraan of kendaraanTerparkir) {
-        console.log(String(nomor).padEnd(4) +
-            String(kendaraan.id).padEnd(12) +
-            String(kendaraan.plat).padEnd(15) +
-            String(kendaraan.jenisKendaraan));
+        console.log(`${String(nomor).padEnd(4)}` +
+            `${kendaraan.id.padEnd(12)}` +
+            `${kendaraan.plat.padEnd(15)}` +
+            `${kendaraan.jenisKendaraan}`);
         nomor++;
     }
     // Menampilkan total kendaraan
-    console.log("==================================================");
-    console.log("Total kendaraan terparkir : " + kendaraanTerparkir.length);
-    tekanEnter();
+    console.log("================================================");
+    console.log(`Total kendaraan terparkir : ${kendaraanTerparkir.length}`);
+    tekanEnter(); // tunggu Enter sebelum kembali ke menu
 }
 // ==========================================
 // FITUR UPDATE: UBAH DATA KARCIS
