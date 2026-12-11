@@ -40,7 +40,7 @@ function jamValid(jam: string): boolean {
 function kendaraanMasuk(): void {
     console.log("\n=== MENU KENDARAAN MASUK ===");
 
-    // 1. Input dan validasi plat nomor
+    // Input dan validasi plat nomor
     const plat: string = readline.question("Masukkan plat nomor: ").trim().toUpperCase();
 
     if (plat === "") {
@@ -53,7 +53,7 @@ function kendaraanMasuk(): void {
         return;
     }
 
-    // 2. Input dan validasi jam masuk
+    // Input dan validasi jam masuk
     const jamMasuk: string = readline.question("Masukkan jam masuk (HH:MM): ").trim();
 
     if (!jamValid(jamMasuk)) {
@@ -61,14 +61,14 @@ function kendaraanMasuk(): void {
         return;
     }
 
-    // 3. Tampilkan dan validasi pilihan jenis kendaraan
+    // Tampilkan dan validasi pilihan jenis kendaraan
     console.log("\nPilihan jenis kendaraan:");
     console.log("1. Motor");
     console.log("2. Mobil");
     console.log("3. Truk/Bus");
     const pilihanJenis: string = readline.question("Pilih jenis kendaraan (1-3): ").trim();
 
-    // 4. Tentukan jenis kendaraan sesuai pilihan
+    // Tentukan jenis kendaraan sesuai pilihan
     let jenisKendaraan: string;
 
     switch (pilihanJenis) {
@@ -86,10 +86,10 @@ function kendaraanMasuk(): void {
             return;
     }
 
-    // 5. Buat ID karcis otomatis
+    // Buat ID karcis otomatis
     const id: string = "KRC" + String(nomorUrut).padStart(3, "0");
 
-    // 6. Bentuk objek kendaraan
+    // Bentuk objek kendaraan
     const kendaraanBaru: Kendaraan = {
         id: id,
         plat: plat,
@@ -98,11 +98,11 @@ function kendaraanMasuk(): void {
         status: "Terparkir"
     };
 
-    // 7. Simpan objek ke array
+    // Simpan objek ke array
     dataKendaraan.push(kendaraanBaru);
     nomorUrut++;
 
-    // 8. Cetak struk masuk
+    // Cetak struk masuk
     console.log("\n========== STRUK MASUK ==========");
     console.log(`Petugas         : ${namaPetugas}`);
     console.log(`ID Karcis       : ${kendaraanBaru.id}`);
@@ -112,17 +112,20 @@ function kendaraanMasuk(): void {
     console.log("=================================");
 }
     
-    // Fungsi untuk kendaraan keluar
+// ==========================================
+// FITUR CREATE: KENDARAAN KELUAR
+// ==========================================
+
 function kendaraanKeluar(): void {
     console.log("\n=== MENU KENDARAAN KELUAR ===");
     console.log("Fitur kendaraan keluar dijalankan.");
     
     // Codingan fitur kendaraan keluar diletakkan di sini
 
-    // 1. Input ID karcis
+    // Input ID karcis
     const idKarcis: string = readline.question("Masukkan ID karcis: ").trim().toUpperCase();
 
-    // 2. Cari ID karcis di array (hanya yang masih terparkir)
+    // Cari ID karcis di array (hanya yang masih terparkir)
     let kendaraan: Kendaraan | undefined = undefined;
 
     for (const k of dataKendaraan) {
@@ -132,13 +135,13 @@ function kendaraanKeluar(): void {
         }
     }
 
-    // 3. Data karcis ditemukan?
+    // Data karcis ditemukan?
     if (kendaraan === undefined) {
         console.log("Pesan : karcis tidak ditemukan");
         return;
     }
 
-    // 4. Input dan validasi jam keluar
+    // Input dan validasi jam keluar
     const jamKeluar: string = readline.question("Masukkan jam keluar (HH:MM): ").trim();
 
     if (!jamValid(jamKeluar)) {
@@ -146,57 +149,36 @@ function kendaraanKeluar(): void {
         return;
     }
 
-    // 5. Ubah jam masuk & keluar ke menit
-const [jamMasukJam, jamMasukMenit] = kendaraan.jamMasuk.split(":").map(Number) as [number, number];
-const [jamKeluarJam, jamKeluarMenit] = jamKeluar.split(":").map(Number) as [number, number];
+    // Ubah jam masuk & keluar ke menit
+    const [jamMasukJam, jamMasukMenit] = kendaraan.jamMasuk.split(":").map(Number) as [number, number];
+    const [jamKeluarJam, jamKeluarMenit] = jamKeluar.split(":").map(Number) as [number, number];
 
-const menitMasuk: number = jamMasukJam * 60 + jamMasukMenit;
-let menitKeluar: number = jamKeluarJam * 60 + jamKeluarMenit;
+    const menitMasuk: number = jamMasukJam * 60 + jamMasukMenit;
+    let menitKeluar: number = jamKeluarJam * 60 + jamKeluarMenit;
 
     // Jika jam keluar < jam masuk, tambahkan 24 x 60 menit
     if (menitKeluar < menitMasuk) {
         menitKeluar += 24 * 60;
     }
 
-    // 6. Hitung selisih menit dan durasi parkir
+    // Hitung selisih menit dan durasi parkir
     const selisihMenit: number = menitKeluar - menitMasuk;
     const durasiParkir: number = Math.max(1, Math.ceil(selisihMenit / 60));
 
-    // 7. Input dan validasi jenis kendaraan
+    // Input dan validasi jenis kendaraan
     console.log("\nPilihan jenis kendaraan:");
     console.log("1. Sepeda Motor");
     console.log("2. Mobil");
     console.log("3. Truk/Bus");
     const pilihanJenis: string = readline.question("Pilih jenis kendaraan (1-3): ").trim();
 
-    let jenisKendaraan: string;
-    let tarifParkir: number;
-    let dendaKarcisHilang: number;
-
-    // 8. Hitung tarif dan tentukan denda sesuai jenis kendaraan
-    switch (pilihanJenis) {
-        case "1":
-            jenisKendaraan = "Sepeda Motor";
-            tarifParkir = 3000 + (durasiParkir - 1) * 1000;
-            dendaKarcisHilang = 10000;
-            break;
-        case "2":
-            jenisKendaraan = "Mobil";
-            tarifParkir = 5000 + (durasiParkir - 1) * 2000;
-            dendaKarcisHilang = 15000;
-            break;
-        case "3":
-            jenisKendaraan = "Truk/Bus";
-            tarifParkir = 7000 + (durasiParkir - 1) * 3000;
-            dendaKarcisHilang = 20000;
-            break;
-        default:
-            console.log("Pesan : jenis kendaraan tidak valid");
-            return;
+    // Validasi jenis kendaraan sebelum lanjut ke pertanyaan karcis hilang
+    if (pilihanJenis !== "1" && pilihanJenis !== "2" && pilihanJenis !== "3") {
+        console.log("Pesan : jenis kendaraan tidak valid");
+        return;
     }
 
-    // 9. Apakah karcis hilang?
-    let karcisHilang: boolean = false;
+    // Apakah karcis hilang?
     let inputHilang: string = "";
 
     while (inputHilang !== "Y" && inputHilang !== "T") {
@@ -207,13 +189,79 @@ let menitKeluar: number = jamKeluarJam * 60 + jamKeluarMenit;
         }
     }
 
-    karcisHilang = inputHilang === "Y";
-    const denda: number = karcisHilang ? dendaKarcisHilang : 0;
+    const karcisHilang: boolean = inputHilang === "Y";
 
-    // 10. Sub total = tarif parkir + denda
+    let jenisKendaraan: string;
+    let tarifParkir: number;
+    let denda: number;
+
+    // Tentukan tarif parkir dan denda: switch > if > if
+    switch (pilihanJenis) {                                   // Level 1
+        case "1":
+            jenisKendaraan = "Sepeda Motor";
+            if (durasiParkir === 1) {                         // Level 2
+                tarifParkir = 3000;
+                if (karcisHilang) {                           // Level 3
+                    denda = 10000;
+                } else {
+                    denda = 0;
+                }
+            } else {
+                tarifParkir = 3000 + (durasiParkir - 1) * 1000;
+                if (karcisHilang) {                           // Level 3
+                    denda = 10000;
+                } else {
+                    denda = 0;
+                }
+            }
+            break;
+        case "2":
+            jenisKendaraan = "Mobil";
+            if (durasiParkir === 1) {                         // Level 2
+                tarifParkir = 5000;
+                if (karcisHilang) {                           // Level 3
+                    denda = 15000;
+                } else {
+                    denda = 0;
+                }
+            } else {
+                tarifParkir = 5000 + (durasiParkir - 1) * 2000;
+                if (karcisHilang) {                           // Level 3
+                    denda = 15000;
+                } else {
+                    denda = 0;
+                }
+            }
+            break;
+        case "3":
+            jenisKendaraan = "Truk/Bus";
+            if (durasiParkir === 1) {                         // Level 2
+                tarifParkir = 7000;
+                if (karcisHilang) {                           // Level 3
+                    denda = 20000;
+                } else {
+                    denda = 0;
+                }
+            } else {
+                tarifParkir = 7000 + (durasiParkir - 1) * 3000;
+                if (karcisHilang) {                           // Level 3
+                    denda = 20000;
+                } else {
+                    denda = 0;
+                }
+            }
+            break;
+        default:
+            // Tidak akan tercapai karena sudah divalidasi di atas,
+            // dipertahankan sebagai pengaman dan agar TypeScript yakin semua variabel terisi
+            console.log("Pesan : jenis kendaraan tidak valid");
+            return;
+    }
+
+    // Sub total = tarif parkir + denda
     const subTotal: number = tarifParkir + denda;
 
-    // 11. Apakah ada member?
+    // Apakah ada member?
     let inputMember: string = "";
 
     while (inputMember !== "Y" && inputMember !== "T") {
@@ -226,10 +274,10 @@ let menitKeluar: number = jamKeluarJam * 60 + jamKeluarMenit;
 
     const diskon: number = inputMember === "Y" ? 0.1 * subTotal : 0;
 
-    // 12. Total bayar = sub total - diskon
+    // Total bayar = sub total - diskon
     const totalBayar: number = subTotal - diskon;
 
-    // 13. Cetak struk keluar
+    // Cetak struk keluar
     const rp = (angka: number): string => "Rp " + angka.toLocaleString("id-ID");
 
     console.log("\n========== STRUK KELUAR ==========");
@@ -247,34 +295,315 @@ let menitKeluar: number = jamKeluarJam * 60 + jamKeluarMenit;
     console.log(`Total Bayar     : ${rp(totalBayar)}`);
     console.log("==================================");
 
-    // 14. Ubah status kendaraan menjadi keluar
+    // Ubah status kendaraan menjadi keluar
     kendaraan.status = "Keluar";
 
-    // 15. Kembali ke menu utama (otomatis setelah fungsi selesai)
+    // Kembali ke menu utama (otomatis setelah fungsi selesai)
 }
 
-// Fungsi untuk melihat kendaraan terparkir
+// ==========================================
+// FITUR READ : LIHAT KENDARAAN TERPARKIR
+// ==========================================
+
+// Fungsi enter untuk menahan program sampai pengguna menekan Enter,
+function tekanEnter(): void {
+    readline.question("\nTekan Enter untuk kembali ke menu utama...");
+}
+
+// Menampilkan daftar kendaraan yang statusnya masih "Terparkir"
 function lihatKendaraanTerparkir(): void {
-    console.log("\n=== DATA KENDARAAN TERPARKIR ===");
+    console.log("\n====== DATA KENDARAAN TERPARKIR ======");
     console.log("Menampilkan data kendaraan yang masih parkir.");
 
-    // Codingan fitur Read diletakkan di sini
+    const kendaraanTerparkir: Kendaraan[] = [];
+
+    // Menyaring data kendaraan berdasarkan status
+    for (const kendaraan of dataKendaraan) {
+        if (kendaraan.status === "Terparkir") {
+            kendaraanTerparkir.push(kendaraan);
+        }
+    }
+
+    if (kendaraanTerparkir.length === 0) {
+        console.log("Pesan : tidak ada kendaraan yang sedang terparkir");
+        tekanEnter();
+        return;
+    }
+
+     // Menampilkan header tabel
+    console.log("\n================================================");
+    console.log(`${"No".padEnd(4)}${"ID Karcis".padEnd(12)}${"Plat Nomor".padEnd(15)}${"Jenis Kendaraan"}`);
+    console.log("================================================");
+
+    // Nomor urut baris
+
+    let nomor: number = 1;
+
+    // Menampilkan setiap kendaraan sebagai satu baris tabel
+    for (const kendaraan of kendaraanTerparkir) {
+        console.log(
+            `${String(nomor).padEnd(4)}` +
+            `${kendaraan.id.padEnd(12)}` +
+            `${kendaraan.plat.padEnd(15)}` +
+            `${kendaraan.jenisKendaraan}`
+        );
+        nomor++;
+    }
+
+    // Menampilkan total kendaraan
+    console.log("================================================");
+    console.log(`Total kendaraan terparkir : ${kendaraanTerparkir.length}`);
+
+    tekanEnter(); // tunggu Enter sebelum kembali ke menu
 }
 
-// Fungsi untuk update data karcis
+// ==========================================
+// FITUR UPDATE: UBAH DATA KARCIS
+// ==========================================
 function updateDataKarcis(): void {
     console.log("\n=== UPDATE DATA KARCIS ===");
     console.log("Fitur update data karcis dijalankan.");
 
-    // Codingan fitur Update diletakkan di sini
+    // Input ID karcis
+    const idKarcis: string = readline.question("Masukkan ID karcis: ").trim().toUpperCase();
+
+    // Cari data di array berdasarkan ID karcis dan status Terparkir
+    let kendaraan: Kendaraan | undefined = undefined;
+
+    for (const k of dataKendaraan) {
+        if (k.id === idKarcis && k.status === "Terparkir") {
+            kendaraan = k;
+            break;
+        }
+    }
+
+    // Data karcis ditemukan?
+    if (kendaraan === undefined) {
+        // Tidak: tampilkan pesan
+        console.log("Pesan : data karcis tidak ditemukan");
+        return;
+    }
+
+    // Ya: tampilkan data lama (plat, jenis kendaraan, jam masuk)
+    console.log("\n========== DATA KARCIS SAAT INI ==========");
+    console.log(`Plat Nomor      : ${kendaraan.plat}`);
+    console.log(`Jenis Kendaraan : ${kendaraan.jenisKendaraan}`);
+    console.log(`Jam Masuk       : ${kendaraan.jamMasuk}`);
+    console.log("==========================================");
+
+    // Input plat nomor baru
+    const platBaru: string = readline.question("Masukkan plat nomor baru: ").trim().toUpperCase();
+
+    // Apakah plat nomor baru terisi?
+    if (platBaru === "") {
+        // Tidak: tampilkan pesan
+        console.log("Pesan : plat nomor harus diisi");
+        return;
+    }
+
+    // Ya: tampilkan dan input jenis kendaraan baru
+    console.log("\nPilihan jenis kendaraan:");
+    console.log("1. Sepeda Motor");
+    console.log("2. Mobil");
+    console.log("3. Truk/Bus");
+    const pilihanJenis: string = readline.question("Pilih jenis kendaraan baru (1-3): ").trim();
+
+    // Apakah input jenis kendaraan valid?
+    let jenisKendaraanBaru: string;
+
+    switch (pilihanJenis) {
+        case "1":
+            jenisKendaraanBaru = "Sepeda Motor";
+            break;
+        case "2":
+            jenisKendaraanBaru = "Mobil";
+            break;
+        case "3":
+            jenisKendaraanBaru = "Truk/Bus";
+            break;
+        default:
+            // Tidak: tampilkan pesan
+            console.log("Pesan : jenis kendaraan tidak valid");
+            return;
+    }
+
+    // Ya: input jam masuk baru
+    const jamMasukBaru: string = readline.question("Masukkan jam masuk baru (HH:MM): ").trim();
+
+    // Format jam baru valid?
+    if (!jamValid(jamMasukBaru)) {
+        // Tidak: tampilkan pesan
+        console.log("Pesan : format jam tidak valid");
+        return;
+    }
+
+    // Ya: perbarui properti objek di array (plat nomor, jenis kendaraan, jam masuk)
+    kendaraan.plat = platBaru;
+    kendaraan.jenisKendaraan = jenisKendaraanBaru;
+    kendaraan.jamMasuk = jamMasukBaru;
+
+    // Tampilkan pesan data karcis berhasil diperbarui
+    console.log("Pesan : data karcis berhasil diperbarui");
+
+    // Kembali ke menu utama (otomatis setelah fungsi selesai)
 }
 
-// Fungsi untuk menghapus data kendaraan keluar
+// ==========================================
+// FITUR DELETE: MENGHAPUS DATA KENDARAAN KELUAR
+// ==========================================
+
 function hapusDataKendaraanKeluar(): void {
     console.log("\n=== HAPUS DATA KENDARAAN KELUAR ===");
     console.log("Fitur hapus data kendaraan keluar dijalankan.");
 
-    // Codingan fitur Delete diletakkan di sini
+    // Ambil data kendaraan dengan status keluar
+    const kendaraanKeluarList: Kendaraan[] = [];
+
+    for (const k of dataKendaraan) {
+        if (k.status === "Keluar") {
+            kendaraanKeluarList.push(k);
+        }
+    }
+
+    // Data kendaraan berstatus keluar?
+    if (kendaraanKeluarList.length === 0) {
+        // Tidak: tampilkan pesan
+        console.log("Pesan : tidak ada data yang dapat dihapus");
+        return;
+    }
+
+    // Ya: tampilkan data kendaraan keluar (ID karcis dan plat nomor)
+    console.log("\n==================================");
+    console.log(`${"No".padEnd(4)}${"ID Karcis".padEnd(12)}${"Plat Nomor"}`);
+    console.log("==================================");
+
+    let nomor: number = 1;
+
+    for (const k of kendaraanKeluarList) {
+        console.log(
+            `${String(nomor).padEnd(4)}` +
+            `${k.id.padEnd(12)}` +
+            `${k.plat}`
+        );
+        nomor++;
+    }
+
+    console.log("==================================");
+
+    // Input ID karcis yang akan dihapus
+    const idKarcis: string = readline.question("Masukkan ID karcis yang akan dihapus: ").trim().toUpperCase();
+
+    // Cari data dengan ID cocok dan status = keluar
+    let kendaraan: Kendaraan | undefined = undefined;
+
+    for (const k of dataKendaraan) {
+        if (k.id === idKarcis && k.status === "Keluar") {
+            kendaraan = k;
+            break;
+        }
+    }
+
+    // Data ditemukan dan boleh dihapus?
+    if (kendaraan === undefined) {
+        console.log("Pesan : data tidak ditemukan atau kendaraan belum keluar");
+        return;
+    }
+
+    // Tampilkan data yang akan dihapus
+    console.log("\n========== DATA YANG AKAN DIHAPUS ==========");
+    console.log(`ID Karcis       : ${kendaraan.id}`);
+    console.log(`Plat Nomor      : ${kendaraan.plat}`);
+    console.log(`Jam Masuk       : ${kendaraan.jamMasuk}`);
+    console.log(`Jenis Kendaraan : ${kendaraan.jenisKendaraan}`);
+    console.log(`Status          : ${kendaraan.status}`);
+    console.log("============================================");
+
+    // Konfirmasi hapus?
+    let inputKonfirmasi: string = "";
+
+    while (inputKonfirmasi !== "Y" && inputKonfirmasi !== "T") {
+        inputKonfirmasi = readline.question("Yakin ingin menghapus data ini? (Y/T): ").trim().toUpperCase();
+
+        if (inputKonfirmasi !== "Y" && inputKonfirmasi !== "T") {
+            console.log("Pesan : masukkan Y (ya) atau T (tidak)");
+        }
+    }
+
+    if (inputKonfirmasi === "T") {
+        console.log("Pesan : penghapusan dibatalkan");
+        return;
+    }
+
+    // Hapus elemen array: dataKendaraan.splice(indeks, 1)
+    const indeks: number = dataKendaraan.indexOf(kendaraan);
+    dataKendaraan.splice(indeks, 1);
+
+    // Tampilkan pesan data berhasil dihapus
+    console.log("Pesan : data berhasil dihapus");
+
+    // Kembali ke menu utama (otomatis setelah fungsi selesai)
+}
+
+// ==========================================
+// FITUR SEARCH: CARI DATA KENDARAAN
+// ==========================================
+
+function cariDataKendaraan(): void {
+    console.log("\n=== CARI DATA KENDARAAN ===");
+    console.log("Fitur cari data kendaraan dijalankan.");
+
+    // Input plat nomor yang dicari
+    const kataKunci: string = readline.question("Masukkan plat nomor yang dicari: ").trim().toUpperCase();
+
+    // Apakah plat nomor terisi?
+    if (kataKunci === "") {
+        // Tidak: tampilkan pesan
+        console.log("Pesan : plat nomor wajib diisi");
+        return;
+    }
+
+    // Cari data di array berdasarkan plat nomor (semua status)
+    const hasilPencarian: Kendaraan[] = [];
+
+    for (const k of dataKendaraan) {
+        if (k.plat.includes(kataKunci)) {
+            hasilPencarian.push(k);
+        }
+    }
+
+    // Data kendaraan ditemukan?
+    if (hasilPencarian.length === 0) {
+        // Tidak: tampilkan pesan
+        console.log("Pesan : data kendaraan tidak ditemukan");
+        return;
+    }
+
+    // Ya: tampilkan tabel setiap kendaraan (ID karcis, plat nomor, jenis kendaraan, jam masuk, status)
+    console.log("\n=======================================================================");
+    console.log(
+        `${"No".padEnd(4)}${"ID Karcis".padEnd(12)}${"Plat Nomor".padEnd(15)}` +
+        `${"Jenis Kendaraan".padEnd(18)}${"Jam Masuk".padEnd(11)}${"Status"}`
+    );
+    console.log("=======================================================================");
+
+    let nomor: number = 1;
+
+    for (const k of hasilPencarian) {
+        console.log(
+            `${String(nomor).padEnd(4)}` +
+            `${k.id.padEnd(12)}` +
+            `${k.plat.padEnd(15)}` +
+            `${k.jenisKendaraan.padEnd(18)}` +
+            `${k.jamMasuk.padEnd(11)}` +
+            `${k.status}`
+        );
+        nomor++;
+    }
+
+    console.log("=======================================================================");
+    console.log(`Total data ditemukan : ${hasilPencarian.length}`);
+
+    // Kembali ke menu utama (otomatis setelah fungsi selesai)
 }
 
 // Variabel pilihan menu
@@ -290,14 +619,15 @@ do {
     console.log("3. Lihat Kendaraan Terparkir");
     console.log("4. Update Data Karcis");
     console.log("5. Hapus Data Kendaraan Keluar");
-    console.log("6. Keluar");
+    console.log("6. Cari Data Kendaraan");
+    console.log("7. Keluar");
     console.log("==================================");
 
     // Input pilihan pengguna
-    pilihan = readline.questionInt("Masukkan pilihan menu (1-6): ");
+    pilihan = readline.questionInt("Masukkan pilihan menu (1-7): ");
 
     // Validasi pilihan menu
-    if (pilihan >= 1 && pilihan <= 6) {
+    if (pilihan >= 1 && pilihan <= 7) {
 
         // Menjalankan menu berdasarkan pilihan
         switch (pilihan) {
@@ -322,6 +652,10 @@ do {
                 break;
 
             case 6:
+                cariDataKendaraan();
+                break;
+
+            case 7:
                 console.log("\nTerima kasih telah menggunakan");
                 console.log("Sistem Karcis Parkir Digital.");
                 break;
@@ -330,10 +664,10 @@ do {
     } else {
         // Pesan jika pilihan tidak valid
         console.log("\nPilihan tidak valid!");
-        console.log("Silakan masukkan angka 1 sampai 6.");
+        console.log("Silakan masukkan angka 1 sampai 7.");
     }
 
-} while (pilihan !== 6);
+} while (pilihan !== 7);
 
 // Program selesai
 console.log("\nProgram selesai.");
