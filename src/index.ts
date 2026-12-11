@@ -545,8 +545,7 @@ function hapusDataKendaraanKeluar(): void {
 }
 
 // ==========================================
-// FITUR SEARCH: CARI DATA KENDARAAN1
-
+// FITUR SEARCH: CARI DATA KENDARAAN
 // ==========================================
 
 function cariDataKendaraan(): void {
